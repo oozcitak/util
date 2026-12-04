@@ -83,7 +83,7 @@ export function forEachObject<T>(obj: Map<string, T> | { [key: string]: T },
   } else {
     for (const key in obj) {
       /* istanbul ignore else */
-      if (obj.hasOwnProperty(key)) {
+      if (Object.prototype.hasOwnProperty.call(obj, key)) {
         callback.call(thisArg, key, obj[key])
       }
     }
@@ -165,9 +165,13 @@ export function clone<T extends string | number | boolean | null  | undefined | 
     const result: any = {}
     for (const key in obj) {
       /* istanbul ignore next */
-      if (obj.hasOwnProperty(key)) {
+      if (Object.prototype.hasOwnProperty.call(obj, key)) {
         const val = obj[key]
-        result[key] = clone(val)
+        // defineProperty keeps a `__proto__` key as an own property
+        // instead of invoking the prototype setter
+        Object.defineProperty(result, key, {
+          value: clone(val), enumerable: true, configurable: true, writable: true
+        })
       }
     }
     return result
@@ -265,7 +269,7 @@ export function isEmpty(x: any): boolean {
     return !x.size
   } else if (isObject(x)) {
     for(const key in x) {
-      if(x.hasOwnProperty(key)) {
+      if (Object.prototype.hasOwnProperty.call(x, key)) {
         return false
       }
     }
