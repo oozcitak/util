@@ -118,6 +118,21 @@ suite('util', () => {
     deepEqual(obj2, { ax: 11, bx: 12, cx: 13, dx: 14 })
   })
 
+  test('forEachObject with own hasOwnProperty key', () => {
+    const obj: any = { hasOwnProperty: 1, y: 2 }
+    const keys: string[] = []
+    util.forEachObject(obj, (key) => keys.push(key))
+    deepEqual(keys, ['hasOwnProperty', 'y'])
+  })
+
+  test('isEmpty with own hasOwnProperty key', () => {
+    strictEqual(util.isEmpty({ hasOwnProperty: 1 }), false)
+  })
+
+  test('clone with own hasOwnProperty key', () => {
+    deepEqual(util.clone({ hasOwnProperty: 1 }), { hasOwnProperty: 1 })
+  })
+
   test('forEachObject with map', () => {
     const obj1 = new Map<string, number>([["a", 1], ["b", 2], ["c", 3], ["d", 4]])
     const obj2: { [key: string]: number } = { }
