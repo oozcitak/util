@@ -133,6 +133,14 @@ suite('util', () => {
     deepEqual(util.clone({ hasOwnProperty: 1 }), { hasOwnProperty: 1 })
   })
 
+  test('clone with own __proto__ key', () => {
+    const obj = JSON.parse('{"__proto__": {"x": 1}, "y": 2}')
+    const copy = util.clone(obj)
+    deepEqual(Object.keys(copy), ['__proto__', 'y'])
+    strictEqual(Object.getPrototypeOf(copy), Object.prototype)
+    deepEqual(Object.getOwnPropertyDescriptor(copy, '__proto__')?.value, { x: 1 })
+  })
+
   test('forEachObject with map', () => {
     const obj1 = new Map<string, number>([["a", 1], ["b", 2], ["c", 3], ["d", 4]])
     const obj2: { [key: string]: number } = { }

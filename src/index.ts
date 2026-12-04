@@ -167,7 +167,11 @@ export function clone<T extends string | number | boolean | null  | undefined | 
       /* istanbul ignore next */
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
         const val = obj[key]
-        result[key] = clone(val)
+        // defineProperty keeps a `__proto__` key as an own property
+        // instead of invoking the prototype setter
+        Object.defineProperty(result, key, {
+          value: clone(val), enumerable: true, configurable: true, writable: true
+        })
       }
     }
     return result
